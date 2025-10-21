@@ -1,0 +1,45 @@
+package com.example.borrowservice.controller;
+
+import com.example.borrowservice.model.Borrow;
+import com.example.borrowservice.service.BorrowService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/borrows")
+public class BorrowRestController {
+
+    @Autowired
+    private BorrowService borrowService;
+
+    @GetMapping
+    public List<Borrow> getAllBorrows() {
+        return borrowService.findAll();
+    }
+
+    @PostMapping
+    public Borrow createBorrow(@RequestBody Borrow borrow) {
+        // (Có thể thêm validate ở đây nếu cần)
+        return borrowService.save(borrow);
+    }
+    @PutMapping("/borrows/{id}/return")
+    public ResponseEntity<Borrow> returnBorrow(@PathVariable Long id) {
+        Optional<Borrow> optionalBorrow = borrowService.findById(id);
+        if (optionalBorrow.isPresent()) {
+            Borrow borrow = optionalBorrow.get();
+            if (!borrow.isReturned()) {
+                borrow.setReturned(true);
+                borrowService.save(borrow);
+
+                // Gọi book-service để tăng số lượng
+                borrowService.updateBookQuantity(borrow.getBookId(), 1);
+            }
+            return ResponseEntity.ok(borrow);
+        }
+        return ResponseEntity.notFound().build();
+    }
+}

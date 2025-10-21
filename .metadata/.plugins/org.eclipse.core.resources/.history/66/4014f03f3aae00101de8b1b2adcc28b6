@@ -1,0 +1,5 @@
+package com.example.borrowservice.repository;
+
+public class BorrowRepository {
+
+}

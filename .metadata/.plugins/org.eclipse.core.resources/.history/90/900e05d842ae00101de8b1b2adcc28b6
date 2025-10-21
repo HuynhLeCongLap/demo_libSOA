@@ -1,0 +1,76 @@
+package com.example.borrowservice.controller;
+
+import com.example.borrowservice.model.Borrow;
+import com.example.borrowservice.service.BorrowService;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+@Controller
+public class BorrowWebController {
+
+    @Autowired
+    private BorrowService borrowService;
+
+    @GetMapping("/borrows")
+    public String listBorrows(Model model) {
+        model.addAttribute("borrows", borrowService.findAll());
+        return "borrows";
+    }
+
+    @GetMapping("/borrows/new")
+    public String showBorrowForm(Model model) {
+        model.addAttribute("borrow", new Borrow());
+        return "borrow-form";
+    }
+
+    @PostMapping("/borrows")
+    public String createBorrow(@ModelAttribute Borrow borrow, Model model) {
+        if (!borrowService.isUserExists(borrow.getUserId())) {
+            model.addAttribute("errorMessage", "Người dùng ID " + borrow.getUserId() + " không tồn tại!");
+            model.addAttribute("borrow", borrow);
+            return "borrow-form";
+        }
+        if (!borrowService.isBookExists(borrow.getBookId())) {
+            model.addAttribute("errorMessage", "Sách ID " + borrow.getBookId() + " không tồn tại!");
+            model.addAttribute("borrow", borrow);
+            return "borrow-form";
+        }
+
+        // Giảm số lượng sách
+        if (!borrowService.updateBookQuantity(borrow.getBookId(), -1)) {
+            model.addAttribute("errorMessage", "Không thể mượn sách — hết hàng hoặc lỗi hệ thống!");
+            model.addAttribute("borrow", borrow);
+            return "borrow-form";
+        }
+
+        borrowService.save(borrow);
+        return "redirect:/borrows";
+    }    
+    
+    @GetMapping("/borrows/return/{id}")
+    public String returnBook(@PathVariable Long id) {
+        Optional<Borrow> optionalBorrow = borrowService.findById(id);
+        if (optionalBorrow.isPresent()) {
+            Borrow borrow = optionalBorrow.get();
+            if (!borrow.isReturned()) {
+                borrow.setReturned(true);
+                borrowService.save(borrow);
+
+                // Tăng lại số lượng sách
+                borrowService.updateBookQuantity(borrow.getBookId(), 1);
+            }
+        }
+        return "redirect:/borrows";
+    }
+    
+    @GetMapping("/borrows/delete/{id}")
+    public String deleteBorrow(@PathVariable Long id) {
+        borrowService.findById(id).ifPresent(b -> borrowService.deleteBorrow(id));
+        return "redirect:/borrows";
+    }
+}

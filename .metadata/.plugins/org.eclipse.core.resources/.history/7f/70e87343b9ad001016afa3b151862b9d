@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Service - Danh sách người dùng</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h2>User Service</h2>
+<p><a href="/users/new">➕ Thêm người dùng</a></p>
+<table>
+    <thead>
+        <tr><th>ID</th><th>Tên</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.id}"></td>
+            <td th:text="${user.name}"></td>
+            <td th:text="${user.email}"></td>
+        </tr>
+    </tbody>
+</table>
+<p>REST API: <code>GET /api/users</code>, <code>GET /api/users/{id}</code></p>
+</body>
+</html>

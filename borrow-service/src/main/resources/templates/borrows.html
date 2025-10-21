@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Borrow Service - Danh sách mượn</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Borrow Service</h1>
+    <a href="/borrows/new" class="btn">➕ Mượn sách</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User ID</th>
+                <th>Book ID</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="borrow : ${borrows}">
+                <td th:text="${borrow.id}"></td>
+                <td th:text="${borrow.userId}"></td>
+                <td th:text="${borrow.bookId}"></td>
+                <td th:text="${borrow.returned ? 'Đã trả' : 'Chưa trả'}"></td>
+                <td>
+                    <a th:href="@{/borrows/delete/{id}(id=${borrow.id})}" class="btn btn-danger" onclick="return confirm('Xóa bản ghi này?')">🗑️ Xóa</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        
+    </div>
+</div>
+</body>
+</html>
